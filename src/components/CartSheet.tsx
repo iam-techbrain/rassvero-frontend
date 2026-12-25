@@ -14,6 +14,13 @@ import {
 import { PRODUCTS } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import { OrderRecord } from "@/types/store";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetContent,
@@ -21,11 +28,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 
 type BagView = "bag" | "checkout" | "confirmed";
 
@@ -125,74 +127,82 @@ export function CartSheet() {
                   const unitPrice = product.priceINR + variant.priceOffset;
 
                   return (
-                    <div
+                    <Card
                       key={`${item.productId}-${item.variantId}`}
-                      className="flex gap-3.5 p-3.5 rounded-2xl border border-[rgba(17,19,23,0.1)] bg-[#FBFBFC]"
+                      className="rounded-2xl bg-[#FBFBFC] shadow-none"
                     >
-                      <img
-                        src={product.images[0].url}
-                        alt={product.name}
-                        className="w-20 h-20 rounded-xl object-cover bg-[#F4F5F7] shrink-0"
-                      />
-                      <div className="flex-1 min-w-0 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h5 className="font-serif text-sm font-semibold text-[#111317] truncate">
-                              {product.name}
-                            </h5>
-                            <button
-                              type="button"
-                              onClick={() => removeFromCart(item.productId, item.variantId)}
-                              aria-label="Remove item"
-                              className="text-[#8E95A5] hover:text-red-500 transition-colors"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                      <CardContent className="p-3.5 flex gap-3.5">
+                        <img
+                          src={product.images[0].url}
+                          alt={product.name}
+                          className="w-20 h-20 rounded-xl object-cover bg-[#F4F5F7] shrink-0"
+                        />
+                        <div className="flex-1 min-w-0 flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <h5 className="font-serif text-sm font-semibold text-[#111317] truncate">
+                                {product.name}
+                              </h5>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => removeFromCart(item.productId, item.variantId)}
+                                aria-label="Remove item"
+                                className="h-6 w-6 text-[#8E95A5] hover:text-red-500"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                            <p className="text-[11px] text-[#555B68] truncate">
+                              {variant.label}
+                            </p>
                           </div>
-                          <p className="text-[11px] text-[#555B68] truncate">
-                            {variant.label}
-                          </p>
-                        </div>
 
-                        <div className="flex items-center justify-between mt-2">
-                          <div className="flex items-center border border-[rgba(17,19,23,0.14)] rounded-md bg-white">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateQuantity(
-                                  item.productId,
-                                  item.variantId,
-                                  item.quantity - 1
-                                )
-                              }
-                              className="px-2 py-1 text-[#111317] hover:bg-[#F4F5F7]"
-                            >
-                              <Minus className="h-3 w-3" />
-                            </button>
-                            <span className="px-2.5 font-mono text-xs font-bold">
-                              {item.quantity}
+                          <div className="flex items-center justify-between mt-2">
+                            <div className="flex items-center border border-[rgba(17,19,23,0.14)] rounded-md bg-white">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  updateQuantity(
+                                    item.productId,
+                                    item.variantId,
+                                    item.quantity - 1
+                                  )
+                                }
+                                className="h-7 w-7 rounded-none"
+                              >
+                                <Minus className="h-3 w-3" />
+                              </Button>
+                              <span className="px-2.5 font-mono text-xs font-bold">
+                                {item.quantity}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  updateQuantity(
+                                    item.productId,
+                                    item.variantId,
+                                    item.quantity + 1
+                                  )
+                                }
+                                className="h-7 w-7 rounded-none"
+                              >
+                                <Plus className="h-3 w-3" />
+                              </Button>
+                            </div>
+
+                            <span className="font-mono text-sm font-bold text-[#111317]">
+                              {formatPrice(unitPrice * item.quantity)}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateQuantity(
-                                  item.productId,
-                                  item.variantId,
-                                  item.quantity + 1
-                                )
-                              }
-                              className="px-2 py-1 text-[#111317] hover:bg-[#F4F5F7]"
-                            >
-                              <Plus className="h-3 w-3" />
-                            </button>
                           </div>
-
-                          <span className="font-mono text-sm font-bold text-[#111317]">
-                            {formatPrice(unitPrice * item.quantity)}
-                          </span>
                         </div>
-                      </div>
-                    </div>
+                      </CardContent>
+                    </Card>
                   );
                 })
               )}
@@ -202,21 +212,23 @@ export function CartSheet() {
               <div className="border-t border-[rgba(17,19,23,0.1)] bg-white p-6 space-y-4">
                 {/* Promo Code */}
                 {promoCode ? (
-                  <div className="flex items-center justify-between rounded-xl bg-[#F0F4F8] px-3.5 py-2.5 text-xs">
-                    <div className="flex items-center gap-2 font-semibold text-[#111317]">
+                  <Alert className="py-2.5 px-3.5 bg-[#F0F4F8] border-transparent flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#111317]">
                       <Tag className="h-3.5 w-3.5" />
                       <span>
                         VIP Code <span className="font-mono">{promoCode}</span> (25% Off)
                       </span>
                     </div>
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
+                      size="sm"
                       onClick={removePromoCode}
-                      className="text-[11px] font-semibold text-[#555B68] hover:text-[#111317] underline"
+                      className="h-auto p-0 text-[11px] text-[#555B68]"
                     >
                       Remove
-                    </button>
-                  </div>
+                    </Button>
+                  </Alert>
                 ) : (
                   <form
                     onSubmit={(e) => {
@@ -288,18 +300,18 @@ export function CartSheet() {
             className="flex-1 flex flex-col overflow-hidden"
           >
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setView("bag")}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#555B68] hover:text-[#111317]"
+                className="px-2 text-xs text-[#555B68]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Back to Bag
-              </button>
+              </Button>
 
-              <div>
-                <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-[#111317] mb-3">
-                  1. Delivery Coordinates
-                </h4>
+              <div className="space-y-3">
+                <Label className="block text-[#111317]">1. Delivery Coordinates</Label>
                 <div className="space-y-2.5">
                   <Input
                     required
@@ -353,26 +365,20 @@ export function CartSheet() {
 
               <Separator />
 
-              <div>
-                <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-[#111317] mb-3">
-                  2. Payment Method
-                </h4>
+              <div className="space-y-3">
+                <Label className="block text-[#111317]">2. Payment Method</Label>
                 <div className="grid grid-cols-2 gap-2.5">
                   {(["UPI", "Card", "NetBanking", "COD"] as const).map((method) => (
-                    <button
+                    <Button
                       key={method}
                       type="button"
+                      variant={paymentMethod === method ? "default" : "outline"}
                       onClick={() => setPaymentMethod(method)}
-                      className={cn(
-                        "flex items-center gap-2 px-3.5 py-3 rounded-xl border text-xs font-semibold transition-all",
-                        paymentMethod === method
-                          ? "border-[#111317] bg-[#111317] text-white"
-                          : "border-[rgba(17,19,23,0.14)] bg-white text-[#111317] hover:border-[#111317]"
-                      )}
+                      className="justify-start h-auto py-3 px-3.5 rounded-xl text-xs"
                     >
                       <CreditCard className="h-3.5 w-3.5" />
                       <span>{method === "COD" ? "Cash on Delivery" : method}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -387,7 +393,7 @@ export function CartSheet() {
                 type="submit"
                 className="w-full h-11 rounded-xl text-xs uppercase tracking-[0.12em]"
               >
-                Confirm & Place Order
+                Confirm &amp; Place Order
               </Button>
             </div>
           </form>
@@ -403,31 +409,35 @@ export function CartSheet() {
             <h4 className="font-serif text-2xl font-semibold text-[#111317] mb-2">
               Thank You, {confirmedOrder.shippingAddress.fullName}
             </h4>
-            <p className="text-xs text-[#555B68] max-w-xs mb-6">
-              Your order has been registered with climate-sealed packaging and serialized
-              authenticity certificates.
-            </p>
+            <Alert className="mb-6 text-left">
+              <AlertDescription>
+                Your order has been registered with climate-sealed packaging and serialized
+                authenticity certificates.
+              </AlertDescription>
+            </Alert>
 
-            <div className="w-full rounded-2xl border border-[rgba(17,19,23,0.12)] bg-[#FBFBFC] p-4 text-left space-y-2.5 text-xs mb-6">
-              <div className="flex justify-between">
-                <span className="text-[#555B68]">Payment Method</span>
-                <span className="font-semibold text-[#111317]">
-                  {confirmedOrder.paymentMethod}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#555B68]">Destination</span>
-                <span className="font-semibold text-[#111317] text-right">
-                  {confirmedOrder.shippingAddress.city},{" "}
-                  {confirmedOrder.shippingAddress.postalCode}
-                </span>
-              </div>
-              <Separator />
-              <div className="flex justify-between font-bold text-[#111317]">
-                <span>Total Paid</span>
-                <span className="font-mono">{formatPrice(confirmedOrder.totalINR)}</span>
-              </div>
-            </div>
+            <Card className="w-full rounded-2xl bg-[#FBFBFC] shadow-none mb-6">
+              <CardContent className="p-4 text-left space-y-2.5 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[#555B68]">Payment Method</span>
+                  <span className="font-semibold text-[#111317]">
+                    {confirmedOrder.paymentMethod}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#555B68]">Destination</span>
+                  <span className="font-semibold text-[#111317] text-right">
+                    {confirmedOrder.shippingAddress.city},{" "}
+                    {confirmedOrder.shippingAddress.postalCode}
+                  </span>
+                </div>
+                <Separator />
+                <div className="flex justify-between font-bold text-[#111317]">
+                  <span>Total Paid</span>
+                  <span className="font-mono">{formatPrice(confirmedOrder.totalINR)}</span>
+                </div>
+              </CardContent>
+            </Card>
 
             <Button
               className="w-full rounded-xl"

@@ -2,14 +2,11 @@ import { Bell, Globe, Package, RotateCcw, Settings, User } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/context/StoreContext";
 import { CurrencyCode } from "@/types/store";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -17,11 +14,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function SettingsSheet() {
   const {
@@ -57,92 +59,96 @@ export function SettingsSheet() {
 
             {/* PREFERENCES TAB */}
             <TabsContent value="preferences" className="space-y-5 mt-5">
-              <div className="rounded-2xl border border-[rgba(17,19,23,0.1)] p-4 bg-[#FBFBFC] space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#111317]">
-                  <Globe className="h-4 w-4" />
-                  <span>Display Currency</span>
-                </div>
-                <Select
-                  value={settings.currency}
-                  onValueChange={(v) => {
-                    updateSettings({ currency: v as CurrencyCode });
-                    toast.success(`Currency switched to ${v}`);
-                  }}
-                >
-                  <SelectTrigger className="h-10 text-xs font-semibold">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="INR">INR (₹) — Indian Rupee</SelectItem>
-                    <SelectItem value="USD">USD ($) — US Dollar</SelectItem>
-                    <SelectItem value="EUR">EUR (€) — Euro</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="rounded-2xl border border-[rgba(17,19,23,0.1)] p-4 bg-[#FBFBFC] space-y-4">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#111317]">
-                  <Bell className="h-4 w-4" />
-                  <span>VIP & Notification Controls</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-[#111317]">
-                      Auto-Apply NEWYEAR2027
-                    </p>
-                    <p className="text-[11px] text-[#555B68]">
-                      Automatically apply 25% VIP discount in bag
-                    </p>
+              <Card className="rounded-2xl bg-[#FBFBFC] shadow-none">
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#111317]">
+                    <Globe className="h-4 w-4" />
+                    <span>Display Currency</span>
                   </div>
-                  <Switch
-                    checked={settings.autoApplyVipCode}
-                    onCheckedChange={(checked) =>
-                      updateSettings({ autoApplyVipCode: checked })
-                    }
-                  />
-                </div>
+                  <Select
+                    value={settings.currency}
+                    onValueChange={(v) => {
+                      updateSettings({ currency: v as CurrencyCode });
+                      toast.success(`Currency switched to ${v}`);
+                    }}
+                  >
+                    <SelectTrigger className="h-10 text-xs font-semibold">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="INR">INR (₹) — Indian Rupee</SelectItem>
+                      <SelectItem value="USD">USD ($) — US Dollar</SelectItem>
+                      <SelectItem value="EUR">EUR (€) — Euro</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </CardContent>
+              </Card>
 
-                <Separator />
-
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-[#111317]">
-                      Drop 001 Launch Alerts
-                    </p>
-                    <p className="text-[11px] text-[#555B68]">
-                      1-hour early access notifications
-                    </p>
+              <Card className="rounded-2xl bg-[#FBFBFC] shadow-none">
+                <CardContent className="p-4 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#111317]">
+                    <Bell className="h-4 w-4" />
+                    <span>VIP &amp; Notification Controls</span>
                   </div>
-                  <Switch
-                    checked={settings.notifications.dropAlerts}
-                    onCheckedChange={(checked) =>
-                      updateSettings({
-                        notifications: { ...settings.notifications, dropAlerts: checked },
-                      })
-                    }
-                  />
-                </div>
 
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-[#111317]">
-                      Order & Dispatch Updates
-                    </p>
-                    <p className="text-[11px] text-[#555B68]">
-                      Tamper-proof courier tracking alerts
-                    </p>
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-[#111317]">
+                        Auto-Apply NEWYEAR2027
+                      </p>
+                      <p className="text-[11px] text-[#555B68]">
+                        Automatically apply 25% VIP discount in bag
+                      </p>
+                    </div>
+                    <Switch
+                      checked={settings.autoApplyVipCode}
+                      onCheckedChange={(checked) =>
+                        updateSettings({ autoApplyVipCode: checked })
+                      }
+                    />
                   </div>
-                  <Switch
-                    checked={settings.notifications.orderUpdates}
-                    onCheckedChange={(checked) =>
-                      updateSettings({
-                        notifications: { ...settings.notifications, orderUpdates: checked },
-                      })
-                    }
-                  />
-                </div>
-              </div>
+
+                  <Separator />
+
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-[#111317]">
+                        Drop 001 Launch Alerts
+                      </p>
+                      <p className="text-[11px] text-[#555B68]">
+                        1-hour early access notifications
+                      </p>
+                    </div>
+                    <Switch
+                      checked={settings.notifications.dropAlerts}
+                      onCheckedChange={(checked) =>
+                        updateSettings({
+                          notifications: { ...settings.notifications, dropAlerts: checked },
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-[#111317]">
+                        Order &amp; Dispatch Updates
+                      </p>
+                      <p className="text-[11px] text-[#555B68]">
+                        Tamper-proof courier tracking alerts
+                      </p>
+                    </div>
+                    <Switch
+                      checked={settings.notifications.orderUpdates}
+                      onCheckedChange={(checked) =>
+                        updateSettings({
+                          notifications: { ...settings.notifications, orderUpdates: checked },
+                        })
+                      }
+                    />
+                  </div>
+                </CardContent>
+              </Card>
 
               <Button
                 variant="outline"
@@ -150,33 +156,33 @@ export function SettingsSheet() {
                 onClick={resetAllData}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset Bag, Wishlist & Preferences</span>
+                <span>Reset Bag, Wishlist &amp; Preferences</span>
               </Button>
             </TabsContent>
 
             {/* PROFILE & ADDRESS TAB */}
             <TabsContent value="profile" className="space-y-4 mt-5">
-              <div className="flex items-center justify-between rounded-2xl bg-[#111317] text-white p-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-white/15 flex items-center justify-center">
-                    <User className="h-5 w-5" />
+              <Card className="rounded-2xl bg-[#111317] text-white border-none shadow-none">
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-white/15 flex items-center justify-center">
+                      <User className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="font-serif text-sm font-semibold">
+                        {settings.memberName}
+                      </p>
+                      <p className="text-[11px] text-white/70">{settings.memberEmail}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-serif text-sm font-semibold">
-                      {settings.memberName}
-                    </p>
-                    <p className="text-[11px] text-white/70">{settings.memberEmail}</p>
-                  </div>
-                </div>
-                <Badge className="bg-white text-[#111317] text-[10px]">
-                  {settings.memberTier}
-                </Badge>
-              </div>
+                  <Badge className="bg-white text-[#111317] text-[10px]">
+                    {settings.memberTier}
+                  </Badge>
+                </CardContent>
+              </Card>
 
               <div className="space-y-2.5">
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#555B68]">
-                  Default Shipping Address
-                </div>
+                <Label className="block">Default Shipping Address</Label>
                 <Input
                   value={settings.defaultAddress.fullName}
                   onChange={(e) =>
@@ -256,34 +262,38 @@ export function SettingsSheet() {
             {/* ORDERS TAB */}
             <TabsContent value="orders" className="space-y-3 mt-5">
               {orders.length === 0 ? (
-                <div className="text-center py-12 border border-dashed border-[rgba(17,19,23,0.16)] rounded-2xl">
-                  <Package className="h-8 w-8 text-[#8E95A5] mx-auto mb-2" />
-                  <p className="text-sm font-semibold text-[#111317]">No Orders Yet</p>
-                  <p className="text-xs text-[#555B68] mt-1">
-                    Completed checkouts will appear here.
-                  </p>
-                </div>
+                <Card className="border-dashed rounded-2xl shadow-none">
+                  <CardContent className="text-center py-12">
+                    <Package className="h-8 w-8 text-[#8E95A5] mx-auto mb-2" />
+                    <p className="text-sm font-semibold text-[#111317]">No Orders Yet</p>
+                    <p className="text-xs text-[#555B68] mt-1">
+                      Completed checkouts will appear here.
+                    </p>
+                  </CardContent>
+                </Card>
               ) : (
                 orders.map((order) => (
-                  <div
+                  <Card
                     key={order.id}
-                    className="rounded-2xl border border-[rgba(17,19,23,0.12)] bg-[#FBFBFC] p-4 space-y-2 text-xs"
+                    className="rounded-2xl bg-[#FBFBFC] shadow-none"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-[#111317]">
-                        {order.id}
-                      </span>
-                      <Badge variant="ice">{order.paymentMethod}</Badge>
-                    </div>
-                    <p className="text-[11px] text-[#555B68]">
-                      {order.items.length} piece(s) •{" "}
-                      {new Date(order.createdAt).toLocaleDateString()}
-                    </p>
-                    <div className="flex justify-between pt-2 border-t border-[rgba(17,19,23,0.08)] font-semibold text-[#111317]">
-                      <span>Total</span>
-                      <span className="font-mono">{formatPrice(order.totalINR)}</span>
-                    </div>
-                  </div>
+                    <CardContent className="p-4 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono font-bold text-[#111317]">
+                          {order.id}
+                        </span>
+                        <Badge variant="ice">{order.paymentMethod}</Badge>
+                      </div>
+                      <p className="text-[11px] text-[#555B68]">
+                        {order.items.length} piece(s) •{" "}
+                        {new Date(order.createdAt).toLocaleDateString()}
+                      </p>
+                      <div className="flex justify-between pt-2 border-t border-[rgba(17,19,23,0.08)] font-semibold text-[#111317]">
+                        <span>Total</span>
+                        <span className="font-mono">{formatPrice(order.totalINR)}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))
               )}
             </TabsContent>

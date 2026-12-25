@@ -1,6 +1,9 @@
 import { ArrowLeft, FileText, Lock, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export type LegalRoute =
   | "/terms-and-conditions"
@@ -146,75 +149,75 @@ export function LegalPage({ route, onNavigate }: LegalPageProps) {
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Storefront</span>
           </Button>
-          <span className="font-mono text-[11px] text-[#555B68]">
+          <Badge variant="secondary" className="font-mono text-[11px] font-normal">
             rassvero.com{route}
-          </span>
+          </Badge>
         </div>
 
         {/* Policy Switcher */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-8">
-          {POLICY_TABS.map((tab) => (
-            <button
-              key={tab.path}
-              type="button"
-              onClick={() => onNavigate(tab.path)}
-              className={cn(
-                "px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-all",
-                route === tab.path
-                  ? "bg-[#111317] text-white border-[#111317]"
-                  : "bg-white text-[#555B68] border-[rgba(17,19,23,0.12)] hover:border-[#111317] hover:text-[#111317]"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          value={route}
+          onValueChange={(v) => onNavigate(v)}
+          className="mb-8 overflow-x-auto"
+        >
+          <TabsList className="w-max sm:w-full grid-cols-4">
+            {POLICY_TABS.map((tab) => (
+              <TabsTrigger key={tab.path} value={tab.path} className="whitespace-nowrap">
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
 
         {/* Document Card */}
-        <div className="bg-white border border-[rgba(17,19,23,0.12)] rounded-[22px] p-7 sm:p-10 shadow-subtle">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-11 w-11 rounded-2xl bg-[#F4F5F7] border border-[rgba(17,19,23,0.08)] flex items-center justify-center text-[#111317]">
-              <Icon className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#555B68]">
-                {doc.eyebrow}
+        <Card className="rounded-[22px] shadow-subtle">
+          <CardContent className="p-7 sm:p-10">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="h-11 w-11 rounded-2xl bg-[#F4F5F7] border border-[rgba(17,19,23,0.08)] flex items-center justify-center text-[#111317]">
+                <Icon className="h-5 w-5" />
               </div>
-              <div className="text-xs text-[#8E95A5]">{doc.updated}</div>
+              <div>
+                <div className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#555B68]">
+                  {doc.eyebrow}
+                </div>
+                <div className="text-xs text-[#8E95A5]">{doc.updated}</div>
+              </div>
             </div>
-          </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#111317] mb-8">
-            {doc.title}
-          </h1>
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#111317] mb-8">
+              {doc.title}
+            </h1>
 
-          <div className="space-y-6">
-            {doc.sections.map((sec) => (
-              <div
-                key={sec.heading}
-                className="pb-6 border-b border-[rgba(17,19,23,0.08)] last:border-none last:pb-0"
+            <div className="space-y-6">
+              {doc.sections.map((sec) => (
+                <div
+                  key={sec.heading}
+                  className="pb-6 border-b border-[rgba(17,19,23,0.08)] last:border-none last:pb-0"
+                >
+                  <h2 className="font-serif text-lg font-semibold text-[#111317] mb-2">
+                    {sec.heading}
+                  </h2>
+                  <p className="text-sm text-[#555B68] leading-relaxed">{sec.body}</p>
+                </div>
+              ))}
+            </div>
+
+            <Separator className="my-8" />
+
+            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#555B68]">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-[#111317]" />
+                Rassvero Inc. Legal &amp; Compliance
+              </span>
+              <a
+                href="mailto:contact@rassvero.com"
+                className="font-semibold text-[#111317] underline underline-offset-4"
               >
-                <h2 className="font-serif text-lg font-semibold text-[#111317] mb-2">
-                  {sec.heading}
-                </h2>
-                <p className="text-sm text-[#555B68] leading-relaxed">{sec.body}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 pt-6 border-t border-[rgba(17,19,23,0.1)] flex flex-wrap items-center justify-between gap-4 text-xs text-[#555B68]">
-            <span className="inline-flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#111317]" />
-              Rassvero Inc. Legal & Compliance
-            </span>
-            <a
-              href="mailto:contact@rassvero.com"
-              className="font-semibold text-[#111317] underline underline-offset-4"
-            >
-              contact@rassvero.com
-            </a>
-          </div>
-        </div>
+                contact@rassvero.com
+              </a>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </section>
   );
