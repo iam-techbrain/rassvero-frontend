@@ -21,6 +21,7 @@ export function Header() {
     setWishlistOpen,
     setSettingsOpen,
     settings,
+    siteConfig,
     currentPath,
     navigate,
   } = useStore();
@@ -41,24 +42,23 @@ export function Header() {
   return (
     <>
       {/* Top Announcement Ticker */}
-      <div className="bg-[#111317] text-[#F4F5F7] py-2 px-4 text-[11px] sm:text-xs tracking-[0.14em] uppercase font-semibold flex items-center justify-center gap-3 overflow-hidden whitespace-nowrap border-b border-white/10">
+      <div className="bg-[#0F172A] text-slate-100 py-2 px-4 text-[11px] sm:text-xs tracking-[0.1em] uppercase font-medium flex items-center justify-center gap-3 overflow-hidden whitespace-nowrap border-b border-slate-800">
         <Badge
           variant="outline"
-          className="border-white/20 bg-white/10 text-white text-[10px] px-2 py-0.5"
+          className="border-indigo-400/40 bg-indigo-500/15 text-indigo-200 text-[10px] px-2.5 py-0.5"
         >
           DROP 001 LIVE
         </Badge>
-        <span className="truncate text-white/85">
-          Inaugural Collection • Use Code{" "}
-          <strong className="font-mono text-white">NEWYEAR2027</strong> for 25% VIP Privilege
+        <span className="truncate text-slate-200">
+          {siteConfig.announcementText}
         </span>
-        <span className="hidden md:inline-block text-white/50 font-mono">
+        <span className="hidden md:inline-block text-slate-400 font-mono">
           • {settings.currency}
         </span>
       </div>
 
-      {/* Architectural White Sticky Header */}
-      <header className="sticky top-0 z-40 luxury-glass border-b border-[rgba(17,19,23,0.12)] shadow-[0_2px_20px_rgba(0,0,0,0.03)] py-3">
+      {/* Clean Sticky Header */}
+      <header className="sticky top-0 z-40 luxury-glass border-b border-slate-200/80 shadow-[0_1px_12px_rgba(15,23,42,0.04)] py-3">
         <div className="max-w-[1220px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             {/* Mobile Navigation Drawer */}
@@ -68,39 +68,39 @@ export function Header() {
                   variant="outline"
                   size="icon"
                   aria-label="Open Navigation Menu"
-                  className="md:hidden h-9 w-9 rounded-full"
+                  className="md:hidden h-9 w-9 rounded-full border-slate-200"
                 >
                   <Menu className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 flex flex-col">
-                <SheetHeader>
-                  <SheetTitle className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4" />
+                <SheetHeader className="bg-slate-50">
+                  <SheetTitle className="flex items-center gap-2 font-sans">
+                    <Sparkles className="h-4 w-4 text-indigo-600" />
                     <span>RASSVERO</span>
                   </SheetTitle>
                   <SheetDescription>
-                    Inaugural Drop 001 • New Year 2027 Flagship
+                    Inaugural Drop 001 • Curated Luxury Flagship
                   </SheetDescription>
                 </SheetHeader>
                 <div className="p-6 flex flex-col gap-2">
                   <Button
                     variant="ghost"
-                    className="justify-start text-xs uppercase tracking-[0.12em] h-11"
+                    className="justify-start text-xs uppercase tracking-[0.1em] h-11"
                     onClick={() => scrollTo("showcase")}
                   >
                     The Collection
                   </Button>
                   <Button
                     variant="ghost"
-                    className="justify-start text-xs uppercase tracking-[0.12em] h-11"
+                    className="justify-start text-xs uppercase tracking-[0.1em] h-11"
                     onClick={() => scrollTo("vip-pass")}
                   >
                     VIP Access &amp; Voucher
                   </Button>
                   <Button
                     variant="ghost"
-                    className="justify-start text-xs uppercase tracking-[0.12em] h-11"
+                    className="justify-start text-xs uppercase tracking-[0.1em] h-11"
                     onClick={() => scrollTo("pillars")}
                   >
                     House Philosophy
@@ -108,7 +108,7 @@ export function Header() {
                   <Separator className="my-3" />
                   <Button
                     variant="outline"
-                    className="justify-between text-xs uppercase tracking-[0.1em] h-11"
+                    className="justify-between text-xs uppercase tracking-[0.08em] h-11"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       setSettingsOpen(true);
@@ -118,7 +118,18 @@ export function Header() {
                     <Settings className="h-4 w-4" />
                   </Button>
                   <Button
-                    className="justify-between text-xs uppercase tracking-[0.1em] h-11 mt-1"
+                    variant="outline"
+                    className="justify-between text-xs uppercase tracking-[0.08em] h-11"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      navigate("/admin");
+                    }}
+                  >
+                    <span>Admin Portal</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    className="justify-between text-xs uppercase tracking-[0.08em] h-11 mt-1 bg-[#0F172A] hover:bg-slate-800"
                     onClick={() => scrollTo("vip-pass")}
                   >
                     <span>Claim VIP Pass</span>
@@ -139,7 +150,7 @@ export function Header() {
               title="Rassvero Official"
             >
               <img
-                src="/assets/images/logo-clean.png"
+                src={siteConfig.logoUrl}
                 alt="Rassvero Official Logo"
                 className="h-7 sm:h-8 w-auto object-contain"
               />
@@ -152,7 +163,7 @@ export function Header() {
               variant="ghost"
               size="sm"
               onClick={() => scrollTo("showcase")}
-              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#555B68] hover:text-[#111317] rounded-full px-4"
+              className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full px-4"
             >
               The Collection
             </Button>
@@ -160,7 +171,7 @@ export function Header() {
               variant="ghost"
               size="sm"
               onClick={() => scrollTo("vip-pass")}
-              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#555B68] hover:text-[#111317] rounded-full px-4"
+              className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full px-4"
             >
               VIP Access
             </Button>
@@ -168,7 +179,7 @@ export function Header() {
               variant="ghost"
               size="sm"
               onClick={() => scrollTo("pillars")}
-              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#555B68] hover:text-[#111317] rounded-full px-4"
+              className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full px-4"
             >
               Philosophy
             </Button>
@@ -178,10 +189,10 @@ export function Header() {
           <div className="flex items-center gap-2 sm:gap-2.5">
             <Badge
               variant="secondary"
-              className="hidden lg:inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] tracking-[0.12em]"
+              className="hidden lg:inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] tracking-[0.1em] bg-indigo-50 text-indigo-700 border border-indigo-200/80"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>New Year 2027</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
+              <span>Atelier Open</span>
             </Badge>
 
             {/* Settings Button */}
@@ -191,7 +202,7 @@ export function Header() {
               onClick={() => setSettingsOpen(true)}
               title="Store & Account Settings"
               aria-label="Open Settings"
-              className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full hover:bg-[#111317] hover:text-white hover:border-[#111317]"
+              className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full border-slate-200 text-slate-700 hover:bg-slate-900 hover:text-white hover:border-slate-900"
             >
               <Settings className="h-4 w-4" />
             </Button>
@@ -203,11 +214,11 @@ export function Header() {
               onClick={() => setWishlistOpen(true)}
               title="Saved Wishlist"
               aria-label="Open Wishlist"
-              className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full hover:bg-[#111317] hover:text-white hover:border-[#111317]"
+              className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full border-slate-200 text-slate-700 hover:bg-slate-900 hover:text-white hover:border-slate-900"
             >
               <Heart className="h-4 w-4" />
               {wishlistCount > 0 && (
-                <Badge className="absolute -top-1.5 -right-1.5 h-5 min-w-[20px] justify-center rounded-full px-1 font-mono text-[10px] ring-2 ring-white">
+                <Badge className="absolute -top-1.5 -right-1.5 h-5 min-w-[20px] justify-center rounded-full px-1 font-mono text-[10px] bg-indigo-600 text-white ring-2 ring-white">
                   {wishlistCount}
                 </Badge>
               )}
@@ -220,11 +231,11 @@ export function Header() {
               onClick={() => setCartOpen(true)}
               title="Shopping Bag"
               aria-label="Open Shopping Bag"
-              className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full hover:bg-[#111317] hover:text-white hover:border-[#111317]"
+              className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full border-slate-200 text-slate-700 hover:bg-slate-900 hover:text-white hover:border-slate-900"
             >
               <ShoppingBag className="h-4 w-4" />
               {cartCount > 0 && (
-                <Badge className="absolute -top-1.5 -right-1.5 h-5 min-w-[20px] justify-center rounded-full px-1 font-mono text-[10px] ring-2 ring-white">
+                <Badge className="absolute -top-1.5 -right-1.5 h-5 min-w-[20px] justify-center rounded-full px-1 font-mono text-[10px] bg-indigo-600 text-white ring-2 ring-white">
                   {cartCount}
                 </Badge>
               )}
@@ -233,7 +244,7 @@ export function Header() {
             <Button
               size="sm"
               onClick={() => scrollTo("vip-pass")}
-              className="hidden sm:inline-flex rounded-full px-4 text-xs uppercase tracking-[0.1em]"
+              className="hidden sm:inline-flex rounded-full px-4 text-xs uppercase tracking-[0.08em] bg-[#0F172A] hover:bg-slate-800"
             >
               <span>VIP Pass</span>
               <ArrowRight className="h-3.5 w-3.5" />

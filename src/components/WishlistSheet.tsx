@@ -1,5 +1,4 @@
 import { Eye, Heart, ShoppingBag, Trash2 } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,6 +12,7 @@ import {
 
 export function WishlistSheet() {
   const {
+    products,
     wishlist,
     isWishlistOpen,
     setWishlistOpen,
@@ -23,7 +23,7 @@ export function WishlistSheet() {
     formatPrice,
   } = useStore();
 
-  const savedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const savedProducts = products.filter((p) => wishlist.includes(p.id));
 
   return (
     <Sheet open={isWishlistOpen} onOpenChange={setWishlistOpen}>

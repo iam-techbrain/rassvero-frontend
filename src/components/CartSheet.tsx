@@ -11,7 +11,6 @@ import {
   Trash2,
   Truck,
 } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import { OrderRecord } from "@/types/store";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -33,6 +32,7 @@ type BagView = "bag" | "checkout" | "confirmed";
 
 export function CartSheet() {
   const {
+    products,
     cart,
     isCartOpen,
     setCartOpen,
@@ -46,6 +46,7 @@ export function CartSheet() {
     removePromoCode,
     formatPrice,
     settings,
+    paymentMethods,
     placeOrder,
   } = useStore();
 
@@ -119,7 +120,7 @@ export function CartSheet() {
                 </div>
               ) : (
                 cart.map((item) => {
-                  const product = PRODUCTS.find((p) => p.id === item.productId);
+                  const product = products.find((p) => p.id === item.productId);
                   if (!product) return null;
                   const variant =
                     product.variants.find((v) => v.id === item.variantId) ||
@@ -368,18 +369,20 @@ export function CartSheet() {
               <div className="space-y-3">
                 <Label className="block text-[#111317]">2. Payment Method</Label>
                 <div className="grid grid-cols-2 gap-2.5">
-                  {(["UPI", "Card", "NetBanking", "COD"] as const).map((method) => (
-                    <Button
-                      key={method}
-                      type="button"
-                      variant={paymentMethod === method ? "default" : "outline"}
-                      onClick={() => setPaymentMethod(method)}
-                      className="justify-start h-auto py-3 px-3.5 rounded-xl text-xs"
-                    >
-                      <CreditCard className="h-3.5 w-3.5" />
-                      <span>{method === "COD" ? "Cash on Delivery" : method}</span>
-                    </Button>
-                  ))}
+                  {paymentMethods
+                    .filter((m) => m.active)
+                    .map((method) => (
+                      <Button
+                        key={method.id}
+                        type="button"
+                        variant={paymentMethod === method.id ? "default" : "outline"}
+                        onClick={() => setPaymentMethod(method.id)}
+                        className="justify-start h-auto py-3 px-3.5 rounded-xl text-xs"
+                      >
+                        <CreditCard className="h-3.5 w-3.5" />
+                        <span>{method.id === "COD" ? "Cash on Delivery" : method.id}</span>
+                      </Button>
+                    ))}
                 </div>
               </div>
             </div>

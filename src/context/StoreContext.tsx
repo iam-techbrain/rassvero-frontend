@@ -1,11 +1,17 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { PRODUCTS } from "@/data/products";
+import { CATEGORY_TREE, PRODUCTS } from "@/data/products";
+import { fetchCategoriesFromApi, fetchProductsFromApi } from "@/lib/api";
 import {
   CartItem,
+  CategoryNode,
   CurrencyCode,
   OrderRecord,
+  OrderStatus,
+  PaymentMethodConfig,
+  PaymentMethodId,
   Product,
+  SiteConfig,
   UserSettings,
 } from "@/types/store";
 
@@ -15,6 +21,28 @@ const STORAGE_KEYS = {
   SETTINGS: "rassvero_settings_v2",
   ORDERS: "rassvero_orders_v1",
   PROMO: "rassvero_promo_v1",
+  PAYMENT_METHODS: "rassvero_payment_methods_v1",
+  SITE_CONFIG: "rassvero_site_config_v1",
+  ADMIN_AUTH: "rassvero_admin_auth_v1",
+};
+
+const DEFAULT_PAYMENT_METHODS: PaymentMethodConfig[] = [
+  { id: "UPI", label: "UPI (GPay / PhonePe / Paytm)", description: "Instant zero-fee UPI settlement", active: true },
+  { id: "Card", label: "Credit & Debit Cards", description: "Visa, Mastercard, RuPay & Amex", active: true },
+  { id: "NetBanking", label: "NetBanking", description: "All major Indian banks supported", active: true },
+  { id: "COD", label: "Cash on Delivery", description: "Pay at doorstep upon delivery", active: true },
+];
+
+const DEFAULT_SITE_CONFIG: SiteConfig = {
+  logoUrl: "/assets/images/logo-clean.png",
+  announcementText: "Launching 15 January 2027 • Use Code NEWYEAR2027 for 25% VIP Privilege",
+  launchDateText: "15 January 2027",
+  heroBadgeText: "Opening 15 Jan 2027 • Drop 001",
+  headerImages: [
+    "/assets/images/logo-clean.png",
+    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80",
+  ],
 };
 
 const DEFAULT_SETTINGS: UserSettings = {
@@ -45,7 +73,22 @@ const CURRENCY_RATES: Record<CurrencyCode, { symbol: string; rate: number }> = {
   EUR: { symbol: "€", rate: 0.011 },
 };
 
+export interface NewAdminProductInput {
+  name: string;
+  category: string;
+  subcategory: string;
+  priceINR: number;
+  wasPriceINR: number;
+  imageUrl: string;
+  shortDescription: string;
+  featured: boolean;
+}
+
 interface StoreContextValue {
+  products: Product[];
+  categories: CategoryNode[];
+  isCatalogLive: boolean;
+  refreshCatalog: () => Promise<void>;
   cart: CartItem[];
   wishlist: string[];
   settings: UserSettings;
@@ -77,10 +120,20 @@ interface StoreContextValue {
   removePromoCode: () => void;
   updateSettings: (partial: Partial<UserSettings>) => void;
   placeOrder: (
-    paymentMethod: OrderRecord["paymentMethod"],
+    paymentMethod: PaymentMethodId,
     shippingAddress: UserSettings["defaultAddress"]
   ) => OrderRecord;
   resetAllData: () => void;
+  paymentMethods: PaymentMethodConfig[];
+  togglePaymentMethod: (id: PaymentMethodId) => void;
+  siteConfig: SiteConfig;
+  updateSiteConfig: (partial: Partial<SiteConfig>) => void;
+  isAdminAuthenticated: boolean;
+  adminLogin: (email: string, password: string) => boolean;
+  adminLogout: () => void;
+  addAdminCategory: (name: string, parentCategoryId?: string) => void;
+  addAdminProduct: (input: NewAdminProductInput) => void;
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
@@ -95,6 +148,28 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [categories, setCategories] = useState<CategoryNode[]>(CATEGORY_TREE);
+  const [isCatalogLive, setIsCatalogLive] = useState(false);
+
+  const refreshCatalog = useCallback(async () => {
+    try {
+      const [liveCats, liveProds] = await Promise.all([
+        fetchCategoriesFromApi(),
+        fetchProductsFromApi(50),
+      ]);
+      if (liveCats.length > 0) setCategories(liveCats);
+      if (liveProds.length > 0) setProducts(liveProds);
+      setIsCatalogLive(true);
+    } catch {
+      setIsCatalogLive(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCatalog();
+  }, [refreshCatalog]);
+
   const [cart, setCart] = useState<CartItem[]>(() =>
     readStorage<CartItem[]>(STORAGE_KEYS.CART, [])
   );
@@ -112,6 +187,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       STORAGE_KEYS.PROMO,
       DEFAULT_SETTINGS.autoApplyVipCode ? "NEWYEAR2027" : null
     )
+  );
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethodConfig[]>(() =>
+    readStorage<PaymentMethodConfig[]>(STORAGE_KEYS.PAYMENT_METHODS, DEFAULT_PAYMENT_METHODS)
+  );
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() =>
+    readStorage<SiteConfig>(STORAGE_KEYS.SITE_CONFIG, DEFAULT_SITE_CONFIG)
+  );
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() =>
+    readStorage<boolean>(STORAGE_KEYS.ADMIN_AUTH, false)
   );
 
   const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || "/");
@@ -143,7 +227,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setSettingsOpenState(path === "/settings");
     if (path.startsWith("/product/")) {
       const slug = path.replace("/product/", "");
-      setSelectedProductState(PRODUCTS.find((p) => p.slug === slug) || null);
+      setSelectedProductState(products.find((p) => p.slug === slug) || null);
     } else {
       setSelectedProductState(null);
     }
@@ -159,14 +243,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setSettingsOpenState(path === "/settings");
       if (path.startsWith("/product/")) {
         const slug = path.replace("/product/", "");
-        setSelectedProductState(PRODUCTS.find((p) => p.slug === slug) || null);
+        setSelectedProductState(products.find((p) => p.slug === slug) || null);
       } else {
         setSelectedProductState(null);
       }
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [products]);
 
   const setCartOpen = (open: boolean) => {
     setCartOpenState(open);
@@ -233,6 +317,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(STORAGE_KEYS.PROMO, JSON.stringify(promoCode));
   }, [promoCode]);
 
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.PAYMENT_METHODS, JSON.stringify(paymentMethods));
+  }, [paymentMethods]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.SITE_CONFIG, JSON.stringify(siteConfig));
+  }, [siteConfig]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, JSON.stringify(isAdminAuthenticated));
+  }, [isAdminAuthenticated]);
+
   const formatPrice = (amountINR: number) => {
     const { symbol, rate } = CURRENCY_RATES[settings.currency];
     const converted = Math.round(amountINR * rate);
@@ -242,7 +338,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addToCart = (productId: string, variantId?: string, quantity = 1) => {
-    const product = PRODUCTS.find((p) => p.id === productId);
+    const product = products.find((p) => p.id === productId);
     if (!product) return;
     const resolvedVariantId = variantId || product.variants[0].id;
 
@@ -290,7 +386,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const clearCart = () => setCart([]);
 
   const toggleWishlist = (productId: string) => {
-    const product = PRODUCTS.find((p) => p.id === productId);
+    const product = products.find((p) => p.id === productId);
     setWishlist((prev) => {
       const exists = prev.includes(productId);
       if (exists) {
@@ -343,13 +439,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const subtotalINR = useMemo(() => {
     return cart.reduce((sum, item) => {
-      const product = PRODUCTS.find((p) => p.id === item.productId);
+      const product = products.find((p) => p.id === item.productId);
       if (!product) return sum;
       const variant = product.variants.find((v) => v.id === item.variantId);
       const unitPrice = product.priceINR + (variant?.priceOffset ?? 0);
       return sum + unitPrice * item.quantity;
     }, 0);
-  }, [cart]);
+  }, [cart, products]);
 
   const discountINR = useMemo(() => {
     if (promoCode === "NEWYEAR2027") {
@@ -361,12 +457,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const totalINR = Math.max(0, subtotalINR - discountINR);
 
   const placeOrder = (
-    paymentMethod: OrderRecord["paymentMethod"],
+    paymentMethod: PaymentMethodId,
     shippingAddress: UserSettings["defaultAddress"]
   ): OrderRecord => {
     const resolvedItems = cart
       .map((item) => {
-        const product = PRODUCTS.find((p) => p.id === item.productId);
+        const product = products.find((p) => p.id === item.productId);
         if (!product) return null;
         const variant =
           product.variants.find((v) => v.id === item.variantId) || product.variants[0];
@@ -377,6 +473,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const order: OrderRecord = {
       id: `RSV-${Math.floor(100000 + Math.random() * 900000)}`,
       createdAt: new Date().toISOString(),
+      status: "CONFIRMED",
       items: resolvedItems,
       subtotalINR,
       discountINR,
@@ -394,6 +491,125 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return order;
   };
 
+  const togglePaymentMethod = (id: PaymentMethodId) => {
+    setPaymentMethods((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, active: !m.active } : m))
+    );
+    toast.success(`Updated ${id} payment status`);
+  };
+
+  const updateSiteConfig = (partial: Partial<SiteConfig>) => {
+    setSiteConfig((prev) => ({ ...prev, ...partial }));
+    toast.success("Storefront header & branding settings updated");
+  };
+
+  const adminLogin = (email: string, password: string) => {
+    if (
+      email.trim().toLowerCase() === "admin@rassvero.com" &&
+      password.trim() === "admin123"
+    ) {
+      setIsAdminAuthenticated(true);
+      toast.success("Welcome back, Admin");
+      return true;
+    }
+    toast.error("Invalid Admin Credentials", {
+      description: "Use admin@rassvero.com / admin123",
+    });
+    return false;
+  };
+
+  const adminLogout = () => {
+    setIsAdminAuthenticated(false);
+    toast("Signed out of Admin Portal");
+  };
+
+  const addAdminCategory = (name: string, parentCategoryId?: string) => {
+    const slug = name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    if (parentCategoryId) {
+      setCategories((prev) =>
+        prev.map((cat) =>
+          cat.id === parentCategoryId
+            ? {
+                ...cat,
+                subcategories: [
+                  ...cat.subcategories,
+                  { id: `sub-${Date.now()}`, name: name.trim(), slug },
+                ],
+              }
+            : cat
+        )
+      );
+      toast.success(`Subcategory "${name}" added`);
+      return;
+    }
+
+    setCategories((prev) => [
+      ...prev,
+      {
+        id: `cat-${Date.now()}`,
+        name: name.trim(),
+        slug,
+        subcategories: [],
+      },
+    ]);
+    toast.success(`Category "${name}" added`);
+  };
+
+  const addAdminProduct = (input: NewAdminProductInput) => {
+    const id = `${input.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .slice(0, 24)}-${Date.now().toString().slice(-4)}`;
+    const discountPct = Math.max(
+      0,
+      Math.round(((input.wasPriceINR - input.priceINR) / input.wasPriceINR) * 100)
+    );
+
+    const newProduct: Product = {
+      id,
+      slug: id,
+      name: input.name,
+      series: `${input.category} • ${input.subcategory}`,
+      category: input.category,
+      subcategory: input.subcategory,
+      badge: input.featured ? "Featured" : "New Arrival",
+      badgeVariant: input.featured ? "dark" : "light",
+      priceINR: input.priceINR,
+      wasPriceINR: input.wasPriceINR,
+      discountBadge: discountPct > 0 ? `${discountPct}% OFF` : "NEW",
+      shortDescription: input.shortDescription,
+      story: input.shortDescription,
+      images: [
+        { url: input.imageUrl, caption: `${input.name} — Primary View` },
+      ],
+      specs: [
+        { key: "Category", value: input.category },
+        { key: "Collection", value: input.subcategory },
+      ],
+      variants: [
+        { id: `${id}-std`, label: "Standard Edition", priceOffset: 0, inStock: true },
+      ],
+      rating: 4.9,
+      reviewCount: 1,
+      editionNumber: `DROP 001 / ${String(products.length + 1).padStart(2, "0")}`,
+    };
+
+    setProducts((prev) => [newProduct, ...prev]);
+    toast.success(`Product "${input.name}" added to storefront`);
+  };
+
+  const updateOrderStatus = (orderId: string, status: OrderStatus) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status } : o))
+    );
+    toast.success(`Order ${orderId} updated to ${status}`);
+  };
+
   const resetAllData = () => {
     setCart([]);
     setWishlist([]);
@@ -406,6 +622,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <StoreContext.Provider
       value={{
+        products,
+        categories,
+        isCatalogLive,
+        refreshCatalog,
         cart,
         wishlist,
         settings,
@@ -438,6 +658,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateSettings,
         placeOrder,
         resetAllData,
+        paymentMethods,
+        togglePaymentMethod,
+        siteConfig,
+        updateSiteConfig,
+        isAdminAuthenticated,
+        adminLogin,
+        adminLogout,
+        addAdminCategory,
+        addAdminProduct,
+        updateOrderStatus,
       }}
     >
       {children}

@@ -7,6 +7,18 @@ export type ProductCategory =
   | "Maroquinerie"
   | "Sartorial";
 
+export interface CategoryNode {
+  id: string;
+  name: string;
+  slug: string;
+  subcategories: {
+    id: string;
+    name: string;
+    slug: string;
+    count?: number;
+  }[];
+}
+
 export interface ProductSpec {
   key: string;
   value: string;
@@ -24,7 +36,8 @@ export interface Product {
   slug: string;
   name: string;
   series: string;
-  category: Exclude<ProductCategory, "All">;
+  category: string;
+  subcategory: string;
   badge: string;
   badgeVariant: "dark" | "light";
   priceINR: number;
@@ -71,9 +84,34 @@ export interface UserSettings {
   };
 }
 
+export type PaymentMethodId = "UPI" | "Card" | "NetBanking" | "COD";
+
+export interface PaymentMethodConfig {
+  id: PaymentMethodId;
+  label: string;
+  description: string;
+  active: boolean;
+}
+
+export interface SiteConfig {
+  logoUrl: string;
+  announcementText: string;
+  launchDateText: string;
+  heroBadgeText: string;
+  headerImages: string[];
+}
+
+export type OrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED";
+
 export interface OrderRecord {
   id: string;
   createdAt: string;
+  status?: OrderStatus;
   items: {
     product: Product;
     variant: ProductVariant;
@@ -83,6 +121,6 @@ export interface OrderRecord {
   discountINR: number;
   totalINR: number;
   promoCode: string | null;
-  paymentMethod: "UPI" | "Card" | "NetBanking" | "COD";
+  paymentMethod: PaymentMethodId;
   shippingAddress: UserSettings["defaultAddress"];
 }

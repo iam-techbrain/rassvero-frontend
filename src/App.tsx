@@ -9,6 +9,7 @@ import { WishlistSheet } from "@/components/WishlistSheet";
 import { SettingsSheet } from "@/components/SettingsSheet";
 import { VipAndPillarsSection } from "@/components/VipAndPillarsSection";
 import { LegalPage, LegalRoute } from "@/components/LegalPage";
+import { AdminPage } from "@/components/AdminPage";
 
 const LEGAL_ROUTES: LegalRoute[] = [
   "/terms-and-conditions",
@@ -20,20 +21,23 @@ const LEGAL_ROUTES: LegalRoute[] = [
 function StoreLayout() {
   const { currentPath, navigate } = useStore();
   const isLegalPage = LEGAL_ROUTES.includes(currentPath as LegalRoute);
+  const isAdminPage = currentPath === "/admin";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFBFC] text-[#111317]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       <Header />
       <main className="flex-1">
-        {isLegalPage ? (
+        {isAdminPage ? (
+          <AdminPage />
+        ) : isLegalPage ? (
           <LegalPage route={currentPath as LegalRoute} onNavigate={navigate} />
         ) : (
           <>
             <HeroSection />
             <ProductShowcase />
+            <VipAndPillarsSection />
           </>
         )}
-        <VipAndPillarsSection />
       </main>
 
       {/* Interactive Modals & Drawers */}

@@ -53,20 +53,20 @@ export function VipAndPillarsSection() {
   return (
     <>
       {/* VIP PASS SECTION */}
-      <section id="vip-pass" className="py-16 bg-white border-y border-[rgba(17,19,23,0.08)]">
+      <section id="vip-pass" className="py-16 bg-white border-y border-slate-200">
         <div className="max-w-[1220px] mx-auto px-4 sm:px-6">
-          <Card className="rounded-[22px] bg-[#FBFBFC] shadow-subtle">
+          <Card className="rounded-[22px] bg-gradient-to-br from-slate-50 via-white to-indigo-50/50 border-slate-200 shadow-subtle">
             <CardContent className="p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
               <div>
-                <Badge variant="secondary" className="mb-3 rounded-full px-3.5 py-1">
-                  The Founder&apos;s Circle • New Year 2027
+                <Badge className="mb-3 rounded-full px-3.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-50">
+                  The Founder&apos;s Circle • VIP Privilege
                 </Badge>
-                <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-[#111317] mb-3">
-                  Claim Your Inaugural New Year VIP Voucher
+                <h3 className="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 mb-3">
+                  Claim Your Inaugural VIP Voucher
                 </h3>
-                <p className="text-sm sm:text-base text-[#555B68] leading-relaxed mb-6">
-                  As an inaugural founder, enjoy exclusive privileges reserved only for our
-                  earliest patrons. Activate your voucher code and lock in lifetime perks at
+                <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+                  As an inaugural patron, enjoy exclusive privileges reserved only for our
+                  earliest members. Activate your voucher code and lock in lifetime perks at
                   checkout.
                 </p>
 
@@ -74,14 +74,14 @@ export function VipAndPillarsSection() {
                   {[
                     "Flat 25% Off Entire Order",
                     "Zero Shipping Fees for Life",
-                    "1-Hour Early Access on Jan 01",
-                    "Priority Concierge Assistance",
+                    "Priority Drop Early Access",
+                    "Dedicated Concierge Support",
                   ].map((perk) => (
                     <div
                       key={perk}
-                      className="flex items-center gap-2 text-xs font-semibold text-[#111317]"
+                      className="flex items-center gap-2 text-xs font-semibold text-slate-800"
                     >
-                      <span className="h-5 w-5 rounded-full bg-[#111317] text-white flex items-center justify-center shrink-0">
+                      <span className="h-5 w-5 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
                         <Check className="h-3 w-3" />
                       </span>
                       <span>{perk}</span>
@@ -92,7 +92,7 @@ export function VipAndPillarsSection() {
                 <Button
                   size="lg"
                   onClick={handleCopyCode}
-                  className="rounded-xl text-xs uppercase tracking-[0.12em]"
+                  className="rounded-xl text-xs uppercase tracking-[0.1em] bg-[#0F172A] hover:bg-slate-800"
                 >
                   <Copy className="h-4 w-4" />
                   <span>Copy &amp; Apply: NEWYEAR2027</span>
@@ -101,17 +101,17 @@ export function VipAndPillarsSection() {
 
               {/* VIP Card Visual */}
               <div className="flex justify-center lg:justify-end">
-                <Card className="w-full max-w-md rounded-[20px] border-[rgba(17,19,23,0.16)] shadow-elevated text-center">
+                <Card className="w-full max-w-md rounded-[20px] border-slate-200 shadow-elevated text-center bg-white">
                   <CardContent className="p-7 sm:p-8">
                     <img
                       src="/assets/images/logo-clean.png"
                       alt="Rassvero Official Logo"
                       className="h-7 mx-auto mb-5 object-contain"
                     />
-                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#555B68]">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-600">
                       INAUGURAL PATRON PASS
                     </div>
-                    <div className="font-serif text-xl font-semibold text-[#111317] mt-1 mb-5">
+                    <div className="font-sans text-xl font-bold text-slate-900 mt-1 mb-5">
                       VIP FOUNDING MEMBER
                     </div>
 
@@ -120,15 +120,15 @@ export function VipAndPillarsSection() {
                       variant="outline"
                       onClick={handleCopyCode}
                       title="Click to copy & apply voucher code"
-                      className="w-full h-auto py-3.5 px-5 rounded-xl bg-[#F4F5F7] border-dashed border-[rgba(17,19,23,0.3)] hover:border-[#111317] mb-3 gap-3"
+                      className="w-full h-auto py-3.5 px-5 rounded-xl bg-indigo-50/60 border-dashed border-indigo-300 hover:border-indigo-500 hover:bg-indigo-50 mb-3 gap-3"
                     >
-                      <span className="font-mono text-xl font-bold tracking-[0.16em] text-[#111317]">
+                      <span className="font-mono text-xl font-bold tracking-[0.14em] text-slate-900">
                         NEWYEAR2027
                       </span>
-                      <Copy className="h-4 w-4 text-[#555B68]" />
+                      <Copy className="h-4 w-4 text-indigo-600" />
                     </Button>
 
-                    <div className="text-[11px] text-[#555B68] font-medium">
+                    <div className="text-[11px] text-slate-500 font-medium">
                       25% Discount Automatically Applied at Checkout
                     </div>
                   </CardContent>
@@ -140,13 +140,13 @@ export function VipAndPillarsSection() {
       </section>
 
       {/* BRAND PILLARS */}
-      <section id="pillars" className="py-16 sm:py-20 bg-[#FBFBFC]">
+      <section id="pillars" className="py-16 sm:py-20 bg-[#F8FAFC]">
         <div className="max-w-[1220px] mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <Badge variant="secondary" className="mb-3 rounded-full px-3.5 py-1">
+            <Badge className="mb-3 rounded-full px-3.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-50">
               The Rassvero Standard
             </Badge>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#111317]">
+            <h2 className="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
               Crafted for Absolute Excellence
             </h2>
           </div>
@@ -155,16 +155,19 @@ export function VipAndPillarsSection() {
             {PILLARS.map((pillar) => (
               <Card
                 key={pillar.num}
-                className="hover:border-[#111317] hover:-translate-y-1 shadow-none hover:shadow-subtle"
+                className="hover:-translate-y-1 shadow-subtle hover:shadow-elevated hover:border-indigo-300 bg-white border-slate-200"
               >
                 <CardContent className="p-6">
-                  <div className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#555B68] mb-3">
+                  <Badge
+                    variant="outline"
+                    className="font-mono text-[10px] font-bold tracking-[0.1em] mb-3 bg-indigo-50 text-indigo-700 border-indigo-200"
+                  >
                     {pillar.num}
-                  </div>
-                  <h4 className="font-serif text-xl font-semibold text-[#111317] mb-2">
+                  </Badge>
+                  <h4 className="font-sans text-lg font-bold text-slate-900 mb-2">
                     {pillar.title}
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#555B68] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {pillar.desc}
                   </p>
                 </CardContent>
@@ -174,23 +177,23 @@ export function VipAndPillarsSection() {
         </div>
       </section>
 
-      {/* LUXURY ARCHITECTURAL FOOTER */}
-      <footer className="bg-[#111317] text-white border-t border-white/10">
+      {/* PROFESSIONAL ARCHITECTURAL FOOTER */}
+      <footer className="bg-[#0F172A] text-white border-t border-slate-800">
         <div className="max-w-[1220px] mx-auto px-4 sm:px-6 pt-16 pb-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-slate-800">
             {/* Brand Column */}
             <div className="lg:col-span-4 space-y-4">
               <div className="flex items-center gap-3">
-                <span className="font-serif text-2xl font-semibold tracking-[0.08em] text-white">
+                <span className="font-sans text-2xl font-bold tracking-[0.06em] text-white">
                   RASSVERO
                 </span>
-                <Badge className="bg-white/10 text-white/85 hover:bg-white/15 font-mono text-[10px]">
+                <Badge className="bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 hover:bg-indigo-500/25 font-mono text-[10px]">
                   Drop 001
                 </Badge>
               </div>
-              <p className="text-xs sm:text-sm text-white/60 leading-relaxed max-w-sm">
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
                 Curated solid perfumes, Swiss automatic horology, and Italian
-                maroquinerie — crafted with monochrome precision for New Year 2027.
+                maroquinerie — crafted with modern precision.
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-2">
@@ -198,7 +201,7 @@ export function VipAndPillarsSection() {
                   asChild
                   variant="outline"
                   size="sm"
-                  className="rounded-full border-white/15 bg-white/5 text-white/85 hover:bg-white hover:text-[#111317]"
+                  className="rounded-full border-slate-700 bg-slate-800/60 text-slate-200 hover:bg-white hover:text-slate-900 hover:border-white"
                 >
                   <a
                     href="https://www.instagram.com/rassvero2026/"
@@ -213,7 +216,7 @@ export function VipAndPillarsSection() {
                   asChild
                   variant="outline"
                   size="sm"
-                  className="rounded-full border-white/15 bg-white/5 text-white/85 hover:bg-white hover:text-[#111317]"
+                  className="rounded-full border-slate-700 bg-slate-800/60 text-slate-200 hover:bg-white hover:text-slate-900 hover:border-white"
                 >
                   <a
                     href="https://www.facebook.com/profile.php?id=61596748181516"
@@ -228,7 +231,7 @@ export function VipAndPillarsSection() {
                   asChild
                   variant="outline"
                   size="sm"
-                  className="rounded-full border-white/15 bg-white/5 text-white/85 hover:bg-white hover:text-[#111317]"
+                  className="rounded-full border-slate-700 bg-slate-800/60 text-slate-200 hover:bg-white hover:text-slate-900 hover:border-white"
                 >
                   <a href="mailto:contact@rassvero.com">
                     <Mail className="h-3.5 w-3.5" />
@@ -240,10 +243,10 @@ export function VipAndPillarsSection() {
 
             {/* Collections Column */}
             <div className="lg:col-span-2 space-y-3">
-              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-white/45">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-slate-400">
                 Collections
               </div>
-              <ul className="space-y-2 text-xs text-white/75">
+              <ul className="space-y-2 text-xs text-slate-300">
                 {[
                   "Olfactory Studio",
                   "Horology Studio",
@@ -255,7 +258,7 @@ export function VipAndPillarsSection() {
                       type="button"
                       variant="link"
                       onClick={() => scrollTo("showcase")}
-                      className="h-auto p-0 text-xs font-normal text-white/75 hover:text-white"
+                      className="h-auto p-0 text-xs font-normal text-slate-300 hover:text-white"
                     >
                       {label}
                     </Button>
@@ -266,16 +269,16 @@ export function VipAndPillarsSection() {
 
             {/* Patron Services Column */}
             <div className="lg:col-span-3 space-y-3">
-              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-white/45">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-slate-400">
                 Patron Services
               </div>
-              <ul className="space-y-2 text-xs text-white/75">
+              <ul className="space-y-2 text-xs text-slate-300">
                 <li>
                   <Button
                     type="button"
                     variant="link"
                     onClick={() => setCartOpen(true)}
-                    className="h-auto p-0 text-xs font-normal text-white/75 hover:text-white"
+                    className="h-auto p-0 text-xs font-normal text-slate-300 hover:text-white"
                   >
                     Shopping Bag &amp; Checkout
                   </Button>
@@ -285,7 +288,7 @@ export function VipAndPillarsSection() {
                     type="button"
                     variant="link"
                     onClick={() => setWishlistOpen(true)}
-                    className="h-auto p-0 text-xs font-normal text-white/75 hover:text-white"
+                    className="h-auto p-0 text-xs font-normal text-slate-300 hover:text-white"
                   >
                     Saved Wishlist
                   </Button>
@@ -295,7 +298,7 @@ export function VipAndPillarsSection() {
                     type="button"
                     variant="link"
                     onClick={() => setSettingsOpen(true)}
-                    className="h-auto p-0 text-xs font-normal text-white/75 hover:text-white"
+                    className="h-auto p-0 text-xs font-normal text-slate-300 hover:text-white"
                   >
                     Currency &amp; Account Settings
                   </Button>
@@ -305,9 +308,19 @@ export function VipAndPillarsSection() {
                     type="button"
                     variant="link"
                     onClick={() => scrollTo("vip-pass")}
-                    className="h-auto p-0 text-xs font-normal text-white/75 hover:text-white"
+                    className="h-auto p-0 text-xs font-normal text-slate-300 hover:text-white"
                   >
                     VIP Voucher (NEWYEAR2027)
+                  </Button>
+                </li>
+                <li>
+                  <Button
+                    type="button"
+                    variant="link"
+                    onClick={() => navigate("/admin")}
+                    className="h-auto p-0 text-xs font-semibold text-indigo-300 hover:text-white"
+                  >
+                    Admin Portal
                   </Button>
                 </li>
               </ul>
@@ -315,22 +328,22 @@ export function VipAndPillarsSection() {
 
             {/* Assurance Column */}
             <div className="lg:col-span-3 space-y-3">
-              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-white/45">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-slate-400">
                 House Assurance
               </div>
-              <Card className="rounded-2xl border-white/10 bg-white/[0.03] text-white shadow-none">
-                <CardContent className="p-4 space-y-2.5 text-xs text-white/75">
+              <Card className="rounded-2xl border-slate-800 bg-slate-900/80 text-white shadow-none">
+                <CardContent className="p-4 space-y-2.5 text-xs text-slate-300">
                   <div className="flex items-center gap-2 text-white font-semibold">
-                    <ShieldCheck className="h-4 w-4 text-white/80 shrink-0" />
+                    <ShieldCheck className="h-4 w-4 text-indigo-400 shrink-0" />
                     <span>Serialized Authenticity</span>
                   </div>
-                  <p className="text-[11px] text-white/55 leading-relaxed">
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
                     Safe &amp; seamless checkout, complimentary priority shipping, and
                     7-day doorstep returns worldwide.
                   </p>
-                  <Separator className="bg-white/10" />
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
-                    Launch • 01.01.2027 IST
+                  <Separator className="bg-slate-800" />
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-indigo-300">
+                    Inaugural Drop 001 • Live
                   </div>
                 </CardContent>
               </Card>
@@ -339,11 +352,11 @@ export function VipAndPillarsSection() {
 
           {/* Bottom Legal & Credit Bar */}
           <div className="pt-7 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs">
-            <div className="text-white/50 text-center lg:text-left">
-              © 2026–2027 <span className="text-white/80 font-medium">Rassvero Inc.</span> All rights reserved.
+            <div className="text-slate-400 text-center lg:text-left">
+              © 2026–2027 <span className="text-slate-200 font-medium">Rassvero Inc.</span> All rights reserved.
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-white/65">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-slate-400">
               <a
                 href="/terms-and-conditions"
                 onClick={(e) => {
@@ -388,7 +401,7 @@ export function VipAndPillarsSection() {
 
             <Badge
               variant="outline"
-              className="rounded-full border-white/15 bg-white/[0.04] px-4 py-1.5 text-[11px] font-normal normal-case tracking-normal text-white/70 gap-1.5"
+              className="rounded-full border-slate-700 bg-slate-800/60 px-4 py-1.5 text-[11px] font-normal normal-case tracking-normal text-slate-300 gap-1.5"
             >
               <span>Developed by</span>
               <span className="font-semibold text-white tracking-wide">
