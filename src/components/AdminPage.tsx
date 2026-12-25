@@ -1,16 +1,21 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   CreditCard,
+  ExternalLink,
   FolderTree,
   Image as ImageIcon,
+  LayoutDashboard,
   Lock,
   LogOut,
+  Menu,
   Package,
   Plus,
+  Search,
   ShoppingBag,
   ShoppingCart,
   Trash2,
+  TrendingUp,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { OrderStatus } from "@/types/store";
@@ -34,9 +39,36 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+type AdminSection =
+  | "overview"
+  | "products"
+  | "categories"
+  | "orders"
+  | "carts"
+  | "payments"
+  | "header";
+
+const NAV_ITEMS: { id: AdminSection; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "products", label: "Products", icon: Package },
+  { id: "categories", label: "Categories", icon: FolderTree },
+  { id: "orders", label: "Orders", icon: ShoppingBag },
+  { id: "carts", label: "Active Carts", icon: ShoppingCart },
+  { id: "payments", label: "Payments", icon: CreditCard },
+  { id: "header", label: "Header & Images", icon: ImageIcon },
+];
 
 export function AdminPage() {
   const {
@@ -51,6 +83,7 @@ export function AdminPage() {
     orders,
     updateOrderStatus,
     cart,
+    subtotalINR,
     paymentMethods,
     togglePaymentMethod,
     siteConfig,
@@ -59,9 +92,15 @@ export function AdminPage() {
     settings,
   } = useStore();
 
+  const [section, setSection] = useState<AdminSection>("overview");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   // Login State
   const [email, setEmail] = useState("admin@rassvero.com");
   const [password, setPassword] = useState("");
+
+  // Product Search
+  const [productSearch, setProductSearch] = useState("");
 
   // Category Form State
   const [catName, setCatName] = useState("");
@@ -84,19 +123,35 @@ export function AdminPage() {
   // Header Image Input
   const [newHeaderImage, setNewHeaderImage] = useState("");
 
+  const totalRevenueINR = useMemo(
+    () => orders.reduce((sum, o) => sum + o.totalINR, 0),
+    [orders]
+  );
+
+  const filteredProducts = useMemo(() => {
+    const q = productSearch.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.subcategory.toLowerCase().includes(q)
+    );
+  }, [products, productSearch]);
+
   if (!isAdminAuthenticated) {
     return (
-      <section className="min-h-[75vh] flex items-center justify-center bg-[#F8FAFC] px-4 py-12">
-        <Card className="w-full max-w-md border-slate-200 shadow-elevated">
+      <section className="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-4 py-12">
+        <Card className="w-full max-w-md border-slate-200 shadow-elevated bg-white">
           <CardHeader className="space-y-1 text-center pb-4">
-            <div className="mx-auto h-11 w-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2 border border-indigo-100">
               <Lock className="h-5 w-5" />
             </div>
             <CardTitle className="text-xl font-bold text-slate-900">
-              Rassvero Admin Portal
+              Rassvero Admin Panel
             </CardTitle>
             <CardDescription>
-              Sign in to manage categories, products, orders, carts, payments &amp; header images.
+              Sign in to manage products, categories, orders, active carts, payments &amp; header.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -138,19 +193,19 @@ export function AdminPage() {
                     type="button"
                     variant="link"
                     size="sm"
-                    className="h-auto p-0 text-[11px] text-indigo-700"
+                    className="h-auto p-0 text-[11px] text-indigo-700 font-semibold"
                     onClick={() => {
                       setEmail("admin@rassvero.com");
                       setPassword("admin123");
                     }}
                   >
-                    Fill
+                    Auto Fill
                   </Button>
                 </AlertDescription>
               </Alert>
 
               <Button type="submit" className="w-full h-10 bg-[#0F172A] hover:bg-slate-800">
-                Sign In to Admin
+                Sign In to Admin Panel
               </Button>
               <Button
                 type="button"
@@ -170,112 +225,320 @@ export function AdminPage() {
 
   const selectedCatObj = categories.find((c) => c.name === prodCat);
 
+  const renderNavButtons = (onSelect?: () => void) =>
+    NAV_ITEMS.map((item) => {
+      const Icon = item.icon;
+      const active = section === item.id;
+      return (
+        <Button
+          key={item.id}
+          type="button"
+          variant={active ? "default" : "ghost"}
+          onClick={() => {
+            setSection(item.id);
+            onSelect?.();
+          }}
+          className={cn(
+            "w-full justify-start gap-2.5 h-10 rounded-xl text-xs font-semibold",
+            active
+              ? "bg-[#0F172A] text-white hover:bg-slate-800"
+              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+          )}
+        >
+          <Icon className={cn("h-4 w-4", active ? "text-indigo-300" : "text-slate-500")} />
+          <span>{item.label}</span>
+          {item.id === "orders" && orders.length > 0 && (
+            <Badge className="ml-auto text-[10px] px-1.5 py-0 bg-indigo-500 text-white">
+              {orders.length}
+            </Badge>
+          )}
+        </Button>
+      );
+    });
+
   return (
-    <section className="min-h-[80vh] bg-[#F8FAFC] py-6 sm:py-10">
-      <div className="max-w-[1220px] mx-auto px-3 sm:px-6 space-y-6">
-        {/* Top Mobile-Responsive Admin Bar */}
-        <Card className="border-slate-200 bg-white">
-          <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <Badge className="bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-50 text-[10px]">
-                  ADMIN CONSOLE
-                </Badge>
-                <Badge variant="outline" className="font-mono text-[10px]">
-                  Launch: {siteConfig.launchDateText}
-                </Badge>
-              </div>
-              <h1 className="font-sans text-lg sm:text-xl font-bold text-slate-900 mt-1">
-                Rassvero Store Management
-              </h1>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate("/")}
-                className="rounded-lg text-xs"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Storefront</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={adminLogout}
-                className="rounded-lg text-xs text-rose-600 border-rose-200 hover:bg-rose-50"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Logout</span>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Quick Mobile Summary Metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Card className="border-slate-200">
-            <CardContent className="p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Products</p>
-              <p className="font-mono text-xl font-bold text-slate-900">{products.length}</p>
-            </CardContent>
-          </Card>
-          <Card className="border-slate-200">
-            <CardContent className="p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Categories</p>
-              <p className="font-mono text-xl font-bold text-slate-900">{categories.length}</p>
-            </CardContent>
-          </Card>
-          <Card className="border-slate-200">
-            <CardContent className="p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Orders</p>
-              <p className="font-mono text-xl font-bold text-slate-900">{orders.length}</p>
-            </CardContent>
-          </Card>
-          <Card className="border-slate-200">
-            <CardContent className="p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Active Bag</p>
-              <p className="font-mono text-xl font-bold text-indigo-600">
-                {cart.reduce((s, i) => s + i.quantity, 0)} items
-              </p>
-            </CardContent>
-          </Card>
+    <div className="min-h-screen flex bg-[#F8FAFC]">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex w-64 flex-col border-r border-slate-200 bg-white sticky top-0 h-screen">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <span className="font-sans text-lg font-bold tracking-tight text-slate-900">
+              RASSVERO
+            </span>
+            <p className="text-[10px] font-mono uppercase tracking-[0.12em] text-indigo-600 font-semibold">
+              Admin Console
+            </p>
+          </div>
+          <Badge className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9px]">
+            LIVE
+          </Badge>
         </div>
 
-        {/* Mobile-Scrollable Admin Tabs */}
-        <Tabs defaultValue="products" className="space-y-4">
-          <div className="overflow-x-auto pb-1">
-            <TabsList className="w-max bg-white border border-slate-200 p-1">
-              <TabsTrigger value="products" className="gap-1.5 text-xs">
-                <Package className="h-3.5 w-3.5" />
-                <span>Products</span>
-              </TabsTrigger>
-              <TabsTrigger value="categories" className="gap-1.5 text-xs">
-                <FolderTree className="h-3.5 w-3.5" />
-                <span>Categories</span>
-              </TabsTrigger>
-              <TabsTrigger value="orders" className="gap-1.5 text-xs">
-                <ShoppingBag className="h-3.5 w-3.5" />
-                <span>Orders ({orders.length})</span>
-              </TabsTrigger>
-              <TabsTrigger value="carts" className="gap-1.5 text-xs">
-                <ShoppingCart className="h-3.5 w-3.5" />
-                <span>Active Carts</span>
-              </TabsTrigger>
-              <TabsTrigger value="payments" className="gap-1.5 text-xs">
-                <CreditCard className="h-3.5 w-3.5" />
-                <span>Payments</span>
-              </TabsTrigger>
-              <TabsTrigger value="header" className="gap-1.5 text-xs">
-                <ImageIcon className="h-3.5 w-3.5" />
-                <span>Header &amp; Images</span>
-              </TabsTrigger>
-            </TabsList>
+        <nav className="flex-1 p-3.5 space-y-1 overflow-y-auto">
+          {renderNavButtons()}
+        </nav>
+
+        <div className="p-4 border-t border-slate-200 space-y-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full justify-between text-xs border-slate-200"
+            onClick={() => navigate("/")}
+          >
+            <span>View Storefront</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+            onClick={adminLogout}
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign Out</span>
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Admin Header (Mobile + Desktop) */}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            {/* Mobile Drawer Menu */}
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="lg:hidden h-9 w-9 rounded-lg border-slate-200"
+                  aria-label="Open Admin Menu"
+                >
+                  <Menu className="h-4 w-4" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="p-0 flex flex-col">
+                <SheetHeader className="bg-slate-50">
+                  <SheetTitle>RASSVERO ADMIN</SheetTitle>
+                  <SheetDescription>Launch: {siteConfig.launchDateText}</SheetDescription>
+                </SheetHeader>
+                <div className="flex-1 p-4 space-y-1">
+                  {renderNavButtons(() => setMobileNavOpen(false))}
+                </div>
+                <div className="p-4 border-t border-slate-200 space-y-2">
+                  <Button
+                    variant="outline"
+                    className="w-full justify-between text-xs"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      navigate("/");
+                    }}
+                  >
+                    <span>View Storefront</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start text-xs text-rose-600"
+                    onClick={adminLogout}
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Sign Out</span>
+                  </Button>
+                </div>
+              </SheetContent>
+            </Sheet>
+
+            <div>
+              <h1 className="font-sans text-base sm:text-lg font-bold text-slate-900 capitalize">
+                {NAV_ITEMS.find((n) => n.id === section)?.label}
+              </h1>
+              <p className="text-[11px] text-slate-500 hidden sm:block">
+                Launch Date: {siteConfig.launchDateText}
+              </p>
+            </div>
           </div>
 
-          {/* 1. PRODUCTS TAB */}
-          <TabsContent value="products" className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/")}
+              className="rounded-lg text-xs border-slate-200"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Storefront</span>
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setSection("products")}
+              className="rounded-lg text-xs bg-[#0F172A] hover:bg-slate-800"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Add Product</span>
+            </Button>
+          </div>
+        </header>
+
+        {/* Mobile Quick Section Strip */}
+        <div className="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
+          {NAV_ITEMS.map((item) => (
+            <Button
+              key={item.id}
+              type="button"
+              size="sm"
+              variant={section === item.id ? "default" : "outline"}
+              onClick={() => setSection(item.id)}
+              className="h-7 rounded-full px-3 text-[11px] shrink-0 border-slate-200"
+            >
+              {item.label}
+            </Button>
+          ))}
+        </div>
+
+        {/* Section Body */}
+        <main className="flex-1 p-4 sm:p-6 max-w-[1200px] w-full mx-auto space-y-6">
+          {/* 0. OVERVIEW */}
+          {section === "overview" && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <Card className="border-slate-200">
+                  <CardContent className="p-4 space-y-1">
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span className="text-[11px] font-semibold uppercase">Revenue</span>
+                      <TrendingUp className="h-4 w-4 text-indigo-600" />
+                    </div>
+                    <p className="font-mono text-xl sm:text-2xl font-bold text-slate-900">
+                      {formatPrice(totalRevenueINR)}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-slate-200">
+                  <CardContent className="p-4 space-y-1">
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span className="text-[11px] font-semibold uppercase">Orders</span>
+                      <ShoppingBag className="h-4 w-4 text-indigo-600" />
+                    </div>
+                    <p className="font-mono text-xl sm:text-2xl font-bold text-slate-900">
+                      {orders.length}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-slate-200">
+                  <CardContent className="p-4 space-y-1">
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span className="text-[11px] font-semibold uppercase">Products</span>
+                      <Package className="h-4 w-4 text-indigo-600" />
+                    </div>
+                    <p className="font-mono text-xl sm:text-2xl font-bold text-slate-900">
+                      {products.length}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-slate-200">
+                  <CardContent className="p-4 space-y-1">
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span className="text-[11px] font-semibold uppercase">Active Bag</span>
+                      <ShoppingCart className="h-4 w-4 text-indigo-600" />
+                    </div>
+                    <p className="font-mono text-xl sm:text-2xl font-bold text-indigo-600">
+                      {formatPrice(subtotalINR)}
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <Card className="border-slate-200">
+                  <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
+                    <div>
+                      <CardTitle className="text-base">Recent Orders</CardTitle>
+                      <CardDescription>Latest customer checkouts</CardDescription>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs"
+                      onClick={() => setSection("orders")}
+                    >
+                      View All
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="space-y-2.5">
+                    {orders.length === 0 ? (
+                      <p className="text-xs text-slate-500 py-6 text-center">
+                        No orders placed yet.
+                      </p>
+                    ) : (
+                      orders.slice(0, 4).map((o) => (
+                        <div
+                          key={o.id}
+                          className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs"
+                        >
+                          <div>
+                            <p className="font-mono font-bold text-slate-900">{o.id}</p>
+                            <p className="text-[11px] text-slate-500">
+                              {o.shippingAddress.fullName || "Patron"} • {o.paymentMethod}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-mono font-bold text-slate-900">
+                              {formatPrice(o.totalINR)}
+                            </p>
+                            <Badge variant="outline" className="text-[9px]">
+                              {o.status ?? "CONFIRMED"}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card className="border-slate-200">
+                  <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
+                    <div>
+                      <CardTitle className="text-base">Active Payment Methods</CardTitle>
+                      <CardDescription>Enabled checkout gateways</CardDescription>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs"
+                      onClick={() => setSection("payments")}
+                    >
+                      Configure
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="space-y-2.5">
+                    {paymentMethods.map((m) => (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs"
+                      >
+                        <span className="font-semibold text-slate-900">{m.label}</span>
+                        <Badge
+                          className={
+                            m.active
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]"
+                              : "bg-slate-200 text-slate-600 text-[10px]"
+                          }
+                        >
+                          {m.active ? "ACTIVE" : "INACTIVE"}
+                        </Badge>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+
+          {/* 1. PRODUCTS */}
+          {section === "products" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <Card className="lg:col-span-5 border-slate-200">
                 <CardHeader className="pb-3">
@@ -416,16 +679,27 @@ export function AdminPage() {
               </Card>
 
               <Card className="lg:col-span-7 border-slate-200">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base">
-                    All Products ({products.length})
-                  </CardTitle>
-                  <CardDescription>
-                    Live catalog inventory across categories.
-                  </CardDescription>
+                <CardHeader className="pb-3 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="text-base">
+                        All Products ({filteredProducts.length})
+                      </CardTitle>
+                      <CardDescription>Live catalog inventory</CardDescription>
+                    </div>
+                  </div>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                      value={productSearch}
+                      onChange={(e) => setProductSearch(e.target.value)}
+                      placeholder="Search product, category, subcategory..."
+                      className="pl-9 h-9 text-xs"
+                    />
+                  </div>
                 </CardHeader>
-                <CardContent className="space-y-2.5 max-h-[560px] overflow-y-auto">
-                  {products.map((p) => (
+                <CardContent className="space-y-2.5 max-h-[540px] overflow-y-auto">
+                  {filteredProducts.map((p) => (
                     <div
                       key={p.id}
                       className="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60"
@@ -456,10 +730,10 @@ export function AdminPage() {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
+          )}
 
-          {/* 2. CATEGORIES TAB */}
-          <TabsContent value="categories" className="space-y-4">
+          {/* 2. CATEGORIES */}
+          {section === "categories" && (
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
               <Card className="md:col-span-5 border-slate-200">
                 <CardHeader className="pb-3">
@@ -548,10 +822,10 @@ export function AdminPage() {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
+          )}
 
-          {/* 3. ORDERS TAB */}
-          <TabsContent value="orders">
+          {/* 3. ORDERS */}
+          {section === "orders" && (
             <Card className="border-slate-200">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Customer Orders ({orders.length})</CardTitle>
@@ -623,10 +897,10 @@ export function AdminPage() {
                 )}
               </CardContent>
             </Card>
-          </TabsContent>
+          )}
 
-          {/* 4. ACTIVE CARTS TAB */}
-          <TabsContent value="carts">
+          {/* 4. ACTIVE CARTS */}
+          {section === "carts" && (
             <Card className="border-slate-200">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">
@@ -673,10 +947,10 @@ export function AdminPage() {
                 )}
               </CardContent>
             </Card>
-          </TabsContent>
+          )}
 
-          {/* 5. PAYMENT METHODS TAB */}
-          <TabsContent value="payments">
+          {/* 5. PAYMENTS */}
+          {section === "payments" && (
             <Card className="border-slate-200">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Payment Models Control</CardTitle>
@@ -715,10 +989,10 @@ export function AdminPage() {
                 ))}
               </CardContent>
             </Card>
-          </TabsContent>
+          )}
 
-          {/* 6. HEADER & IMAGES SETTINGS TAB */}
-          <TabsContent value="header">
+          {/* 6. HEADER & IMAGES */}
+          {section === "header" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <Card className="lg:col-span-6 border-slate-200">
                 <CardHeader className="pb-3">
@@ -843,9 +1117,9 @@ export function AdminPage() {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
-        </Tabs>
+          )}
+        </main>
       </div>
-    </section>
+    </div>
   );
 }

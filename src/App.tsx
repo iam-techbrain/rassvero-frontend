@@ -23,13 +23,29 @@ function StoreLayout() {
   const isLegalPage = LEGAL_ROUTES.includes(currentPath as LegalRoute);
   const isAdminPage = currentPath === "/admin";
 
+  if (isAdminPage) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+        <AdminPage />
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: "#0F172A",
+              color: "#FFFFFF",
+              border: "1px solid rgba(255,255,255,0.12)",
+            },
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       <Header />
       <main className="flex-1">
-        {isAdminPage ? (
-          <AdminPage />
-        ) : isLegalPage ? (
+        {isLegalPage ? (
           <LegalPage route={currentPath as LegalRoute} onNavigate={navigate} />
         ) : (
           <>
